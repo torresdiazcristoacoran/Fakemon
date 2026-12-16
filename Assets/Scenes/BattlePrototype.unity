@@ -982,6 +982,7 @@ GameObject:
   - component: {fileID: 1806869094}
   - component: {fileID: 1806869093}
   - component: {fileID: 1806869097}
+  - component: {fileID: 1806869098}
   m_Layer: 0
   m_Name: CreatureB
   m_TagString: Untagged
@@ -1048,7 +1049,7 @@ Rigidbody2D:
   m_UseFullKinematicContacts: 0
   m_UseAutoMass: 0
   m_Mass: 1
-  m_LinearDamping: 0
+  m_LinearDamping: 5
   m_AngularDamping: 0.05
   m_GravityScale: 0
   m_Material: {fileID: 0}
@@ -1150,6 +1151,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Health
   maxHealth: 100
   currentHealth: 0
+--- !u!114 &1806869098
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1806869092}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fcca61748bf69c042ad0f89c14b09876, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Knockback
 --- !u!1 &2012327882
 GameObject:
   m_ObjectHideFlags: 0
