@@ -759,6 +759,7 @@ GameObject:
   - component: {fileID: 1245290273}
   - component: {fileID: 1245290274}
   - component: {fileID: 1245290275}
+  - component: {fileID: 1245290276}
   m_Layer: 0
   m_Name: CreatureA
   m_TagString: Untagged
@@ -969,6 +970,20 @@ MonoBehaviour:
   target: {fileID: 1806869096}
   projectilePrefab: {fileID: 3944935210284633930, guid: 6c0826dc3188926479feddde788e7e4f, type: 3}
   fireInterval: 2
+--- !u!114 &1245290276
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1245290267}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4d8827dcbd40cf845b1b557d55e59d11, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CreatureAI
+  target: {fileID: 1806869096}
+  attackRange: 1.5
 --- !u!1 &1806869092
 GameObject:
   m_ObjectHideFlags: 0

@@ -10,6 +10,8 @@ public class CreatureMovement : MonoBehaviour
 
     Rigidbody2D rb;
 
+    private bool isMoving = true;
+
 
     void Awake()
     {
@@ -18,7 +20,17 @@ public class CreatureMovement : MonoBehaviour
 
     void FixedUpdate()
     {
+        if (!isMoving || target == null)
+        {
+            rb.linearVelocity = Vector2.zero;
+            return;
+        }
         Vector2 direction = (target.position - transform.position).normalized;
         rb.linearVelocity = direction * speed;
+    }
+
+    public void SetMoving(bool value)
+    {
+        isMoving = value;
     }
 }
