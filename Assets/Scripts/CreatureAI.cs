@@ -4,12 +4,21 @@ public class CreatureAI : MonoBehaviour
 {
     [SerializeField] Transform target;
     [SerializeField] float attackRange = 1.5f;
+    [SerializeField] float attackInterval = 1f;
 
     CreatureMovement movement;
+    MeleeAttack meleeAttack;
+    Health targetHealth;
+    float attackTimer;
 
     void Awake()
     {
         movement = GetComponent<CreatureMovement>();
+        meleeAttack = GetComponent<MeleeAttack>();
+        if (target != null)
+        {
+            targetHealth = target.GetComponent<Health>();
+        }
     }
 
     public enum CombatState
@@ -21,6 +30,13 @@ public class CreatureAI : MonoBehaviour
 
     void Update()
     {
+        if (!target.gameObject.activeInHierarchy)
+        {
+            movement.SetMoving(false);
+            return;
+        }
+
+
         switch (state)
         {
             case CombatState.Approach:
@@ -38,7 +54,16 @@ public class CreatureAI : MonoBehaviour
                     movement.SetMoving(true);
                     Debug.Log("Creature has left attack range.");
                 }
-                break;
+                else 
+                {
+                    attackTimer -= Time.deltaTime;
+                    if (attackTimer <= 0f)
+                    {
+                        meleeAttack.Hit(targetHealth);
+                        attackTimer = attackInterval;
+                    }
+                }
+                    break;
         }
     }
 }

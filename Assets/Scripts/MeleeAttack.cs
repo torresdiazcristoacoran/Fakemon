@@ -4,12 +4,12 @@ public class MeleeAttack : MonoBehaviour
 {
     [SerializeField] float damage = 10;
 
-    void OnCollisionEnter2D(Collision2D collision)
+    public void Hit(Health targetHealth)
     {
-        Health health = collision.gameObject.GetComponent<Health>();
-        if (health != null)
+        if (targetHealth != null)
         {
-            health.TakeDamage(damage);
+            targetHealth.TakeDamage(damage);
+            Debug.Log($"Hit {targetHealth.gameObject.name} for {damage} damage.");
         }
     }
 }
