@@ -14,7 +14,7 @@ public class RangedAttack : MonoBehaviour
 
     void Update()
     {
-        if (target != null)
+        if (target != null && target.gameObject.activeInHierarchy)
         {
             fireTimer -= Time.deltaTime;
             if (fireTimer <= 0f)
