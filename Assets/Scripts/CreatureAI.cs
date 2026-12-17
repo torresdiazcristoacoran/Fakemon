@@ -4,12 +4,13 @@ public class CreatureAI : MonoBehaviour
 {
     [SerializeField] Transform target;
     [SerializeField] float attackRange = 1.5f;
-    [SerializeField] float attackInterval = 1f;
+    [SerializeField] float anticipationTime = 0.5f;
+    [SerializeField] float recoveryTime = 1f;
 
     CreatureMovement movement;
     MeleeAttack meleeAttack;
     Health targetHealth;
-    float attackTimer;
+    float stateTimer;
 
     void Awake()
     {
@@ -23,7 +24,7 @@ public class CreatureAI : MonoBehaviour
 
     public enum CombatState
     {
-        Approach, Attack
+        Approach, Anticipation, Strike, Recovery
     }
     
     private CombatState state = CombatState.Approach;
@@ -42,28 +43,34 @@ public class CreatureAI : MonoBehaviour
             case CombatState.Approach:
                 if (Vector2.Distance(transform.position, target.position) <= attackRange)
                 {
-                    state = CombatState.Attack;
+                    state = CombatState.Anticipation;
+                    stateTimer = anticipationTime;
                     movement.SetMoving(false);
                     Debug.Log("Creature has entered attack range.");
                 }
                 break;
-            case CombatState.Attack:
-                if (Vector2.Distance(transform.position, target.position) > attackRange)
+            case CombatState.Anticipation:
+                stateTimer -= Time.deltaTime;
+                if (stateTimer <= 0f)
+                {
+                    state = CombatState.Strike;
+                    Debug.Log("Creature is striking.");
+                }
+                break;
+            case CombatState.Strike:
+                meleeAttack.Hit(targetHealth);
+                state = CombatState.Recovery;
+                stateTimer = recoveryTime;
+                break;
+            case CombatState.Recovery:
+                stateTimer -= Time.deltaTime;
+                if (stateTimer <= 0f)
                 {
                     state = CombatState.Approach;
                     movement.SetMoving(true);
-                    Debug.Log("Creature has left attack range.");
+                    Debug.Log("Creature has recovered and is approaching again.");
                 }
-                else 
-                {
-                    attackTimer -= Time.deltaTime;
-                    if (attackTimer <= 0f)
-                    {
-                        meleeAttack.Hit(targetHealth);
-                        attackTimer = attackInterval;
-                    }
-                }
-                    break;
+                break;
         }
     }
 }
