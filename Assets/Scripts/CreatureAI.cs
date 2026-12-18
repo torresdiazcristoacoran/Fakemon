@@ -10,6 +10,8 @@ public class CreatureAI : MonoBehaviour
     [SerializeField] float rangedCooldown = 6f;
     [SerializeField] float meleeCooldown = 4f;
     [SerializeField] float distanceMargin = 0.5f;
+    [SerializeField] float minSideTime = 0.8f;
+    [SerializeField] float maxSideTime = 2f;
 
     CreatureMovement movement;
     MeleeAttack meleeAttack;
@@ -19,6 +21,8 @@ public class CreatureAI : MonoBehaviour
     float rangedTimer;
     float meleeTimer;
     float desiredDistance;
+    float sideTimer;
+    int sideSign = 1;
     private bool useRanged;
 
     void Awake()
@@ -126,7 +130,15 @@ public class CreatureAI : MonoBehaviour
                 }
                 else
                 {
-                    movement.SetDirection(Vector2.zero);
+                    sideTimer -= Time.deltaTime;
+                    if (sideTimer <= 0f)
+                    {
+                        sideSign = Random.value < 0.5f ? 1 : -1;
+                        sideTimer = Random.Range(minSideTime, maxSideTime);
+                    }
+                    Vector2 toTarget = target.position - transform.position;
+                    Vector2 sideways = new Vector2(-toTarget.y, toTarget.x);
+                    movement.SetDirection(sideways * sideSign);
                 }
 
                 if (meleeTimer <= 0f || rangedTimer <= 0f)
