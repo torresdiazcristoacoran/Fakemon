@@ -11,6 +11,7 @@ public class CreatureMovement : MonoBehaviour
     Rigidbody2D rb;
 
     Vector2 moveDirection;
+    float pauseTimer;
 
 
     void Awake()
@@ -20,11 +21,21 @@ public class CreatureMovement : MonoBehaviour
 
     void FixedUpdate()
     {
+        if (pauseTimer > 0f)
+        {
+            pauseTimer -= Time.fixedDeltaTime;
+            return;
+        }
         rb.linearVelocity = moveDirection * speed;
     }
 
     public void SetDirection(Vector2 direction)
     {
         moveDirection = direction.normalized;
+    }
+
+    public void Pause(float duration)
+    {
+        pauseTimer = duration;
     }
 }
