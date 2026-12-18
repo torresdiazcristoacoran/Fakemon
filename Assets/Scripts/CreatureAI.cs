@@ -12,6 +12,8 @@ public class CreatureAI : MonoBehaviour
     [SerializeField] float distanceMargin = 0.5f;
     [SerializeField] float minSideTime = 0.8f;
     [SerializeField] float maxSideTime = 2f;
+    [SerializeField] float approachCurve = 0.5f;
+    [SerializeField] float straightChance = 0.3f;
 
     CreatureMovement movement;
     MeleeAttack meleeAttack;
@@ -20,9 +22,9 @@ public class CreatureAI : MonoBehaviour
     float stateTimer;
     float rangedTimer;
     float meleeTimer;
-    float desiredDistance;
     float sideTimer;
     int sideSign = 1;
+    float currentCurve;
     private bool useRanged;
 
     void Awake()
@@ -56,10 +58,20 @@ public class CreatureAI : MonoBehaviour
 
         float distance = Vector2.Distance(transform.position, target.position);
 
+        sideTimer -= Time.deltaTime;
+        if (sideTimer <= 0f)
+        {
+            sideSign = Random.value < 0.5f ? 1 : -1;
+            currentCurve = Random.value < straightChance ? 0f : approachCurve;
+            sideTimer = Random.Range(minSideTime, maxSideTime);
+        }
+        Vector2 toTarget = target.position - transform.position;
+        Vector2 sideways = new Vector2(-toTarget.y, toTarget.x) * sideSign;
+
         switch (state)
         {
             case CombatState.Approach:
-                movement.SetDirection(target.position - transform.position);
+                movement.SetDirection(toTarget + sideways * currentCurve);
                 if (distance <= attackRange && meleeTimer <= 0f)
                 {
                     useRanged = false;
@@ -130,15 +142,7 @@ public class CreatureAI : MonoBehaviour
                 }
                 else
                 {
-                    sideTimer -= Time.deltaTime;
-                    if (sideTimer <= 0f)
-                    {
-                        sideSign = Random.value < 0.5f ? 1 : -1;
-                        sideTimer = Random.Range(minSideTime, maxSideTime);
-                    }
-                    Vector2 toTarget = target.position - transform.position;
-                    Vector2 sideways = new Vector2(-toTarget.y, toTarget.x);
-                    movement.SetDirection(sideways * sideSign);
+                    movement.SetDirection(sideways);
                 }
 
                 if (meleeTimer <= 0f || rangedTimer <= 0f)
