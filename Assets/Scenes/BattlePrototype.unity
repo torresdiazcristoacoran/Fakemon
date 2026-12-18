@@ -926,7 +926,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e7f7ca04091231e4f94e8ea912d414c6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CreatureMovement
-  target: {fileID: 1806869096}
   speed: 3
 --- !u!114 &1245290273
 MonoBehaviour:
@@ -955,6 +954,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MeleeAttack
   damage: 10
+  knockbackForce: 8
 --- !u!114 &1245290275
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -967,9 +967,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7657c585d59373546a328a400c9c9cab, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RangedAttack
-  target: {fileID: 1806869096}
   projectilePrefab: {fileID: 3944935210284633930, guid: 6c0826dc3188926479feddde788e7e4f, type: 3}
-  fireInterval: 2
 --- !u!114 &1245290276
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -984,6 +982,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CreatureAI
   target: {fileID: 1806869096}
   attackRange: 1.5
+  anticipationTime: 0.5
+  recoveryTime: 1
+  rangedRange: 5
+  rangedCooldown: 6
+  meleeCooldown: 4
+  distanceMargin: 0.5
 --- !u!1 &1806869092
 GameObject:
   m_ObjectHideFlags: 0

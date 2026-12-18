@@ -7,8 +7,9 @@ public class CreatureAI : MonoBehaviour
     [SerializeField] float anticipationTime = 0.5f;
     [SerializeField] float recoveryTime = 1f;
     [SerializeField] float rangedRange = 5f;
-    [SerializeField] float rangedCooldown = 3f;
-    [SerializeField] float meleeCooldown = 1.5f;
+    [SerializeField] float rangedCooldown = 6f;
+    [SerializeField] float meleeCooldown = 4f;
+    [SerializeField] float distanceMargin = 0.5f;
 
     CreatureMovement movement;
     MeleeAttack meleeAttack;
@@ -17,6 +18,7 @@ public class CreatureAI : MonoBehaviour
     float stateTimer;
     float rangedTimer;
     float meleeTimer;
+    float desiredDistance;
     private bool useRanged;
 
     void Awake()
@@ -32,7 +34,7 @@ public class CreatureAI : MonoBehaviour
 
     public enum CombatState
     {
-        Approach, Anticipation, Strike, Recovery
+        Approach, Anticipation, Strike, Recovery, Positioning
     }
     
     private CombatState state = CombatState.Approach;
@@ -48,11 +50,11 @@ public class CreatureAI : MonoBehaviour
         rangedTimer -= Time.deltaTime;
         meleeTimer -= Time.deltaTime;
 
+        float distance = Vector2.Distance(transform.position, target.position);
 
         switch (state)
         {
             case CombatState.Approach:
-                float distance = Vector2.Distance(transform.position, target.position);
                 movement.SetDirection(target.position - transform.position);
                 if (distance <= attackRange && meleeTimer <= 0f)
                 {
@@ -97,8 +99,39 @@ public class CreatureAI : MonoBehaviour
                 stateTimer -= Time.deltaTime;
                 if (stateTimer <= 0f)
                 {
+                    if (meleeTimer <= 0f || rangedTimer <= 0f)
+                    {
+                        state = CombatState.Approach;
+                    }
+                    else
+                    {
+                        state = CombatState.Positioning;
+                    }
+                }
+                break;
+            case CombatState.Positioning:
+                float desiredDistance = attackRange;
+                if (rangedTimer < meleeTimer)
+                {
+                    desiredDistance = rangedRange;
+                }
+
+                if (distance > desiredDistance)
+                {
+                    movement.SetDirection(target.position - transform.position);
+                }
+                else if (distance < desiredDistance - distanceMargin)
+                {
+                    movement.SetDirection(transform.position - target.position);
+                }
+                else
+                {
+                    movement.SetDirection(Vector2.zero);
+                }
+
+                if (meleeTimer <= 0f || rangedTimer <= 0f)
+                {
                     state = CombatState.Approach;
-                    Debug.Log("Creature has recovered and is approaching again.");
                 }
                 break;
         }
