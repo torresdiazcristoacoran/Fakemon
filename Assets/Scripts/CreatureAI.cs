@@ -14,6 +14,8 @@ public class CreatureAI : MonoBehaviour
     [SerializeField] float maxSideTime = 2f;
     [SerializeField] float approachCurve = 0.5f;
     [SerializeField] float straightChance = 0.3f;
+    [SerializeField] LayerMask wallMask;
+    [SerializeField] float wallCheckDistance = 1f;
 
     CreatureMovement movement;
     MeleeAttack meleeAttack;
@@ -36,6 +38,12 @@ public class CreatureAI : MonoBehaviour
         {
             targetHealth = target.GetComponent<Health>();
         }
+    }
+
+    bool IsWallAhead(Vector2 direction)
+    {
+        RaycastHit2D hit = Physics2D.Raycast(transform.position, direction.normalized, wallCheckDistance, wallMask);
+        return hit.collider != null;
     }
 
     public enum CombatState
@@ -67,6 +75,12 @@ public class CreatureAI : MonoBehaviour
         }
         Vector2 toTarget = target.position - transform.position;
         Vector2 sideways = new Vector2(-toTarget.y, toTarget.x) * sideSign;
+
+        if (IsWallAhead(sideways))
+        {
+            sideSign = -sideSign;
+            sideways = -sideways;
+        }
 
         switch (state)
         {
@@ -138,7 +152,14 @@ public class CreatureAI : MonoBehaviour
                 }
                 else if (distance < desiredDistance - distanceMargin)
                 {
-                    movement.SetDirection(transform.position - target.position);
+                    if (IsWallAhead(-toTarget))
+                    {
+                        movement.SetDirection(sideways);
+                    }
+                    else
+                    {
+                        movement.SetDirection(-toTarget);
+                    }
                 }
                 else
                 {

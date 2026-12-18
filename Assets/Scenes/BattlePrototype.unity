@@ -129,7 +129,7 @@ GameObject:
   m_Component:
   - component: {fileID: 3002}
   - component: {fileID: 3003}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Wall_Top
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -207,7 +207,7 @@ GameObject:
   m_Component:
   - component: {fileID: 3012}
   - component: {fileID: 3013}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Wall_Bottom
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -285,7 +285,7 @@ GameObject:
   m_Component:
   - component: {fileID: 3022}
   - component: {fileID: 3023}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Wall_Left
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -363,7 +363,7 @@ GameObject:
   m_Component:
   - component: {fileID: 3032}
   - component: {fileID: 3033}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Wall_Right
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -988,6 +988,14 @@ MonoBehaviour:
   rangedCooldown: 6
   meleeCooldown: 4
   distanceMargin: 0.5
+  minSideTime: 0.8
+  maxSideTime: 2
+  approachCurve: 0.5
+  straightChance: 0.3
+  wallMask:
+    serializedVersion: 2
+    m_Bits: 8
+  wallCheckDistance: 1
 --- !u!1 &1806869092
 GameObject:
   m_ObjectHideFlags: 0
