@@ -16,6 +16,7 @@ public class CreatureAI : MonoBehaviour
     [SerializeField] float straightChance = 0.3f;
     [SerializeField] LayerMask wallMask;
     [SerializeField] float wallCheckDistance = 1f;
+    [SerializeField] float cooldownJitter = 1f;
 
     CreatureMovement movement;
     MeleeAttack meleeAttack;
@@ -115,12 +116,12 @@ public class CreatureAI : MonoBehaviour
                 if (useRanged)
                 {
                     rangedAttack.Fire(target);
-                    rangedTimer = rangedCooldown;
+                    rangedTimer = rangedCooldown + Random.Range(0f, cooldownJitter);
                 }
                 else
                 {
                     meleeAttack.Hit(targetHealth);
-                    meleeTimer = meleeCooldown;
+                    meleeTimer = meleeCooldown + Random.Range(0f, cooldownJitter);
                 }
                 state = CombatState.Recovery;
                 stateTimer = recoveryTime;
