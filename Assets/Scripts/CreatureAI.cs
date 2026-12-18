@@ -41,7 +41,7 @@ public class CreatureAI : MonoBehaviour
     {
         if (!target.gameObject.activeInHierarchy)
         {
-            movement.SetMoving(false);
+            movement.SetDirection(Vector2.zero);
             return;
         }
 
@@ -53,12 +53,13 @@ public class CreatureAI : MonoBehaviour
         {
             case CombatState.Approach:
                 float distance = Vector2.Distance(transform.position, target.position);
+                movement.SetDirection(target.position - transform.position);
                 if (distance <= attackRange && meleeTimer <= 0f)
                 {
                     useRanged = false;
                     state = CombatState.Anticipation;
                     stateTimer = anticipationTime;
-                    movement.SetMoving(false);
+                    movement.SetDirection(Vector2.zero);
                     Debug.Log("Creature has entered attack range.");
                 }
                 else if (distance <= rangedRange && rangedTimer <= 0f)
@@ -66,7 +67,7 @@ public class CreatureAI : MonoBehaviour
                     useRanged = true;
                     state = CombatState.Anticipation;
                     stateTimer = anticipationTime;
-                    movement.SetMoving(false);
+                    movement.SetDirection(Vector2.zero);
                     Debug.Log("Creature has entered ranged attack range.");
                 }
                 break;
@@ -97,7 +98,6 @@ public class CreatureAI : MonoBehaviour
                 if (stateTimer <= 0f)
                 {
                     state = CombatState.Approach;
-                    movement.SetMoving(true);
                     Debug.Log("Creature has recovered and is approaching again.");
                 }
                 break;

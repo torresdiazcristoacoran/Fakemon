@@ -4,13 +4,13 @@ using UnityEngine;
 public class CreatureMovement : MonoBehaviour
 {
 
-    [SerializeField] Transform target;
+    
 
     [SerializeField] float speed = 3f;
 
     Rigidbody2D rb;
 
-    private bool isMoving = true;
+    Vector2 moveDirection;
 
 
     void Awake()
@@ -20,17 +20,11 @@ public class CreatureMovement : MonoBehaviour
 
     void FixedUpdate()
     {
-        if (!isMoving || target == null)
-        {
-            rb.linearVelocity = Vector2.zero;
-            return;
-        }
-        Vector2 direction = (target.position - transform.position).normalized;
-        rb.linearVelocity = direction * speed;
+        rb.linearVelocity = moveDirection * speed;
     }
 
-    public void SetMoving(bool value)
+    public void SetDirection(Vector2 direction)
     {
-        isMoving = value;
+        moveDirection = direction.normalized;
     }
 }
