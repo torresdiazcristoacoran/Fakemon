@@ -77,6 +77,12 @@ public class CreatureAI : MonoBehaviour
         Vector2 toTarget = target.position - transform.position;
         Vector2 sideways = new Vector2(-toTarget.y, toTarget.x) * sideSign;
 
+        if (Mathf.Abs(toTarget.y) > Mathf.Abs(toTarget.x) && !IsWallAhead(-toTarget))
+        {
+            sideSign = (int)(Mathf.Sign(toTarget.x) * Mathf.Sign(toTarget.y));
+            sideways = new Vector2(-toTarget.y, toTarget.x) * sideSign;
+        }
+
         if (IsWallAhead(sideways))
         {
             sideSign = -sideSign;
