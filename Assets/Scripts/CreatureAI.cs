@@ -22,6 +22,7 @@ public class CreatureAI : MonoBehaviour
     MeleeAttack meleeAttack;
     RangedAttack rangedAttack;
     Health targetHealth;
+    private Health health;
     float stateTimer;
     float rangedTimer;
     float meleeTimer;
@@ -33,11 +34,30 @@ public class CreatureAI : MonoBehaviour
     void Awake()
     {
         movement = GetComponent<CreatureMovement>();
+        health = GetComponent<Health>();
         meleeAttack = GetComponent<MeleeAttack>();
         rangedAttack = GetComponent<RangedAttack>();
         if (target != null)
         {
             targetHealth = target.GetComponent<Health>();
+        }
+    }
+
+    void OnEnable()
+    {
+        health.OnDied += HandleDied;
+        if (targetHealth != null)
+        {
+            targetHealth.OnDied += HandleTargetDied;
+        }
+    }
+
+    void OnDisable()
+    {
+        health.OnDied -= HandleDied;
+        if (targetHealth != null)
+        {
+            targetHealth.OnDied -= HandleTargetDied;
         }
     }
 
@@ -47,16 +67,39 @@ public class CreatureAI : MonoBehaviour
         return hit.collider != null;
     }
 
+    void HandleDied()
+    {
+        state = CombatState.KO;
+        movement.SetDirection(Vector2.zero);
+        SpriteRenderer spriteRenderer = GetComponent<SpriteRenderer>();
+        if (spriteRenderer != null)
+        {
+            spriteRenderer.color = Color.gray;
+        }
+    }
+
+    void HandleTargetDied()
+    {
+        state = CombatState.Idle;
+        movement.SetDirection(Vector2.zero);
+    }
+
     public enum CombatState
     {
-        Approach, Anticipation, Strike, Recovery, Positioning
+        Approach, Anticipation, Strike, Recovery, Positioning, KO, Idle
     }
     
     private CombatState state = CombatState.Approach;
 
     void Update()
     {
-        if (!target.gameObject.activeInHierarchy)
+        if (state == CombatState.KO || state == CombatState.Idle)
+        {
+            movement.SetDirection(Vector2.zero);
+            return;
+        }
+
+        if (target == null)
         {
             movement.SetDirection(Vector2.zero);
             return;

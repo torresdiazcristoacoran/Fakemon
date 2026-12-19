@@ -1,10 +1,12 @@
 using UnityEngine;
+using System;
 
 public class Health : MonoBehaviour
 {
-    //Rigidbody2D rb
     [SerializeField] float maxHealth = 100f;
     [SerializeField] float currentHealth;
+
+    public event Action OnDied;
 
     void Awake()
     {
@@ -13,6 +15,9 @@ public class Health : MonoBehaviour
 
     public void TakeDamage(float amount)
     {
+        if (currentHealth <= 0)
+            return;
+
         currentHealth = Mathf.Max(currentHealth - amount, 0);
 
         if (currentHealth <= 0)
@@ -23,6 +28,7 @@ public class Health : MonoBehaviour
 
     void Die()
     {
-        gameObject.SetActive(false);
+        OnDied?.Invoke();
+        Debug.Log($"{gameObject.name} has died.");
     }
 }
