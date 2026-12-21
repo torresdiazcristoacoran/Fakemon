@@ -18,11 +18,19 @@ public class CreatureAI : MonoBehaviour
     [SerializeField] float wallCheckDistance = 1f;
     [SerializeField] float cooldownJitter = 1f;
 
+    public enum CombatState
+    {
+        Approach, Anticipation, Strike, Recovery, Positioning, KO, Idle
+    }
+
+    CombatState state = CombatState.Approach;
+
     CreatureMovement movement;
     MeleeAttack meleeAttack;
     RangedAttack rangedAttack;
+    Health health;
     Health targetHealth;
-    private Health health;
+
     float stateTimer;
     float rangedTimer;
     float meleeTimer;
@@ -30,7 +38,13 @@ public class CreatureAI : MonoBehaviour
     float wallLockTimer;
     int sideSign = 1;
     float currentCurve;
-    private bool useRanged;
+    bool useRanged;
+
+    // Calculated once per frame in Update and read by the state methods.
+    float distance;
+    Vector2 toTarget;
+    Vector2 sideways;
+    Vector2 moveDirection;
 
     void Awake()
     {
@@ -62,6 +76,172 @@ public class CreatureAI : MonoBehaviour
         }
     }
 
+    void Update()
+    {
+        if (!CanAct())
+        {
+            movement.SetDirection(Vector2.zero);
+            return;
+        }
+
+        TickCooldowns();
+        distance = Vector2.Distance(transform.position, target.position);
+        UpdateSide();
+        moveDirection = Vector2.zero;
+
+        switch (state)
+        {
+            case CombatState.Approach: UpdateApproach(); break;
+            case CombatState.Anticipation: UpdateAnticipation(); break;
+            case CombatState.Strike: UpdateStrike(); break;
+            case CombatState.Recovery: UpdateRecovery(); break;
+            case CombatState.Positioning: UpdatePositioning(); break;
+        }
+
+        movement.SetDirection(AvoidWalls(moveDirection));
+    }
+
+    // ---------- States ----------
+
+    void UpdateApproach()
+    {
+        if (distance <= attackRange && meleeTimer <= 0f)
+        {
+            useRanged = false;
+            EnterState(CombatState.Anticipation, anticipationTime);
+            return;
+        }
+
+        if (distance <= rangedRange && rangedTimer <= 0f)
+        {
+            useRanged = true;
+            EnterState(CombatState.Anticipation, anticipationTime);
+            return;
+        }
+
+        moveDirection = toTarget + sideways * currentCurve;
+    }
+
+    void UpdateAnticipation()
+    {
+        stateTimer -= Time.deltaTime;
+        if (stateTimer <= 0f)
+        {
+            EnterState(CombatState.Strike);
+        }
+    }
+
+    void UpdateStrike()
+    {
+        if (useRanged)
+        {
+            rangedAttack.Fire(target);
+            rangedTimer = rangedCooldown + Random.Range(0f, cooldownJitter);
+        }
+        else
+        {
+            meleeAttack.Hit(targetHealth);
+            meleeTimer = meleeCooldown + Random.Range(0f, cooldownJitter);
+        }
+        EnterState(CombatState.Recovery, recoveryTime);
+    }
+
+    void UpdateRecovery()
+    {
+        stateTimer -= Time.deltaTime;
+        if (stateTimer <= 0f)
+        {
+            EnterState(HasReadyAttack() ? CombatState.Approach : CombatState.Positioning);
+        }
+    }
+
+    void UpdatePositioning()
+    {
+        float desiredDistance = rangedTimer < meleeTimer ? rangedRange : attackRange;
+
+        if (distance > desiredDistance)
+        {
+            moveDirection = toTarget;
+        }
+        else if (distance < desiredDistance - distanceMargin)
+        {
+            if (wallLockTimer > 0f || IsWallAhead(-toTarget))
+            {
+                moveDirection = sideways;
+                wallLockTimer = minSideTime;
+            }
+            else
+            {
+                moveDirection = -toTarget;
+            }
+        }
+        else
+        {
+            moveDirection = sideways;
+        }
+
+        if (HasReadyAttack())
+        {
+            EnterState(CombatState.Approach);
+        }
+    }
+
+    // ---------- Helpers ----------
+
+    // The only place where the state changes.
+    void EnterState(CombatState newState, float duration = 0f)
+    {
+        state = newState;
+        stateTimer = duration;
+        Debug.Log($"{name} enters {newState}");
+    }
+
+    bool CanAct()
+    {
+        return state != CombatState.KO && state != CombatState.Idle && target != null;
+    }
+
+    bool HasReadyAttack()
+    {
+        return meleeTimer <= 0f || rangedTimer <= 0f;
+    }
+
+    void TickCooldowns()
+    {
+        rangedTimer -= Time.deltaTime;
+        meleeTimer -= Time.deltaTime;
+        wallLockTimer -= Time.deltaTime;
+        sideTimer -= Time.deltaTime;
+    }
+
+    // Picks the side to circle around the target: random every few seconds,
+    // stays on its own side of the target and turns away from walls.
+    void UpdateSide()
+    {
+        if (sideTimer <= 0f)
+        {
+            sideSign = Random.value < 0.5f ? 1 : -1;
+            currentCurve = Random.value < straightChance ? 0f : approachCurve;
+            sideTimer = Random.Range(minSideTime, maxSideTime);
+        }
+
+        toTarget = target.position - transform.position;
+        sideways = new Vector2(-toTarget.y, toTarget.x) * sideSign;
+
+        if (wallLockTimer <= 0f && Mathf.Abs(toTarget.y) > Mathf.Abs(toTarget.x) && !IsWallAhead(-toTarget))
+        {
+            sideSign = (int)(Mathf.Sign(toTarget.x) * Mathf.Sign(toTarget.y));
+            sideways = new Vector2(-toTarget.y, toTarget.x) * sideSign;
+        }
+
+        if (IsWallAhead(sideways))
+        {
+            sideSign = -sideSign;
+            sideways = -sideways;
+            wallLockTimer = minSideTime;
+        }
+    }
+
     bool IsWallAhead(Vector2 direction)
     {
         RaycastHit2D hit = Physics2D.Raycast(transform.position, direction.normalized, wallCheckDistance, wallMask);
@@ -70,6 +250,7 @@ public class CreatureAI : MonoBehaviour
         return hit.collider != null;
     }
 
+    // Removes the horizontal or vertical part of the direction that goes into a wall.
     Vector2 AvoidWalls(Vector2 direction)
     {
         direction.Normalize();
@@ -87,6 +268,8 @@ public class CreatureAI : MonoBehaviour
         return direction;
     }
 
+    // ---------- Events ----------
+
     void HandleDied()
     {
         state = CombatState.KO;
@@ -102,152 +285,5 @@ public class CreatureAI : MonoBehaviour
     {
         state = CombatState.Idle;
         movement.SetDirection(Vector2.zero);
-    }
-
-    public enum CombatState
-    {
-        Approach, Anticipation, Strike, Recovery, Positioning, KO, Idle
-    }
-    
-    private CombatState state = CombatState.Approach;
-
-    void Update()
-    {
-        if (state == CombatState.KO || state == CombatState.Idle)
-        {
-            movement.SetDirection(Vector2.zero);
-            return;
-        }
-
-        if (target == null)
-        {
-            movement.SetDirection(Vector2.zero);
-            return;
-        }
-
-        rangedTimer -= Time.deltaTime;
-        meleeTimer -= Time.deltaTime;
-
-        wallLockTimer -= Time.deltaTime;
-
-        float distance = Vector2.Distance(transform.position, target.position);
-
-        sideTimer -= Time.deltaTime;
-        if (sideTimer <= 0f)
-        {
-            sideSign = Random.value < 0.5f ? 1 : -1;
-            currentCurve = Random.value < straightChance ? 0f : approachCurve;
-            sideTimer = Random.Range(minSideTime, maxSideTime);
-        }
-        Vector2 toTarget = target.position - transform.position;
-        Vector2 sideways = new Vector2(-toTarget.y, toTarget.x) * sideSign;
-
-        if (wallLockTimer <= 0f && Mathf.Abs(toTarget.y) > Mathf.Abs(toTarget.x) && !IsWallAhead(-toTarget))
-        {
-            sideSign = (int)(Mathf.Sign(toTarget.x) * Mathf.Sign(toTarget.y));
-            sideways = new Vector2(-toTarget.y, toTarget.x) * sideSign;
-        }
-
-        if (IsWallAhead(sideways))
-        {
-            sideSign = -sideSign;
-            sideways = -sideways;
-            wallLockTimer = minSideTime;
-        }
-
-        Vector2 moveDirection = Vector2.zero;
-
-        switch (state)
-        {
-            case CombatState.Approach:
-                moveDirection = toTarget + sideways * currentCurve;
-                if (distance <= attackRange && meleeTimer <= 0f)
-                {
-                    useRanged = false;
-                    state = CombatState.Anticipation;
-                    stateTimer = anticipationTime;
-                    moveDirection = Vector2.zero;
-                    Debug.Log("Creature has entered attack range.");
-                }
-                else if (distance <= rangedRange && rangedTimer <= 0f)
-                {
-                    useRanged = true;
-                    state = CombatState.Anticipation;
-                    stateTimer = anticipationTime;
-                    moveDirection = Vector2.zero;
-                    Debug.Log("Creature has entered ranged attack range.");
-                }
-                break;
-            case CombatState.Anticipation:
-                stateTimer -= Time.deltaTime;
-                if (stateTimer <= 0f)
-                {
-                    state = CombatState.Strike;
-                    Debug.Log("Creature is striking.");
-                }
-                break;
-            case CombatState.Strike:
-                if (useRanged)
-                {
-                    rangedAttack.Fire(target);
-                    rangedTimer = rangedCooldown + Random.Range(0f, cooldownJitter);
-                }
-                else
-                {
-                    meleeAttack.Hit(targetHealth);
-                    meleeTimer = meleeCooldown + Random.Range(0f, cooldownJitter);
-                }
-                state = CombatState.Recovery;
-                stateTimer = recoveryTime;
-                break;
-            case CombatState.Recovery:
-                stateTimer -= Time.deltaTime;
-                if (stateTimer <= 0f)
-                {
-                    if (meleeTimer <= 0f || rangedTimer <= 0f)
-                    {
-                        state = CombatState.Approach;
-                    }
-                    else
-                    {
-                        state = CombatState.Positioning;
-                    }
-                }
-                break;
-            case CombatState.Positioning:
-                float desiredDistance = attackRange;
-                if (rangedTimer < meleeTimer)
-                {
-                    desiredDistance = rangedRange;
-                }
-
-                if (distance > desiredDistance)
-                {
-                    moveDirection = target.position - transform.position;
-                }
-                else if (distance < desiredDistance - distanceMargin)
-                {
-                    if (wallLockTimer > 0f || IsWallAhead(-toTarget))
-                    {
-                        moveDirection = sideways;
-                        wallLockTimer = minSideTime;
-                    }
-                    else
-                    {
-                        moveDirection = -toTarget;
-                    }
-                }
-                else
-                {
-                    moveDirection = sideways;
-                }
-
-                if (meleeTimer <= 0f || rangedTimer <= 0f)
-                {
-                    state = CombatState.Approach;
-                }
-                break;
-        }
-        movement.SetDirection(AvoidWalls(moveDirection));
     }
 }
