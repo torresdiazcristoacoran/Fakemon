@@ -40,3 +40,9 @@ crashlytics-build.properties
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Referencias con copyright de otros (no se suben)
+Diseños/referencias/
+
+# Informe de Visual Studio
+UpgradeLog.htm
