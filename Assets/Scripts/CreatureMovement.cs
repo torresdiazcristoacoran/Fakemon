@@ -31,7 +31,7 @@ public class CreatureMovement : MonoBehaviour
 
     public void SetDirection(Vector2 direction)
     {
-        moveDirection = direction.normalized;
+        moveDirection = Vector2.ClampMagnitude(direction, 1f);
     }
 
     public void Pause(float duration)

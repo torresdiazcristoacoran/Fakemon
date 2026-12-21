@@ -914,6 +914,14 @@ PrefabInstance:
       propertyPath: target
       value: 
       objectReference: {fileID: 1876138506}
+    - target: {fileID: 4419393420520837472, guid: 554db5166954c9042b0d74f723766be5, type: 3}
+      propertyPath: wallMask.m_Bits
+      value: 8
+      objectReference: {fileID: 0}
+    - target: {fileID: 4419393420520837472, guid: 554db5166954c9042b0d74f723766be5, type: 3}
+      propertyPath: wallCheckDistance
+      value: 3
+      objectReference: {fileID: 0}
     - target: {fileID: 8510221060054305583, guid: 554db5166954c9042b0d74f723766be5, type: 3}
       propertyPath: m_Name
       value: CreatureA

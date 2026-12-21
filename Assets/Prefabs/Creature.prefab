@@ -253,7 +253,8 @@ MonoBehaviour:
   wallMask:
     serializedVersion: 2
     m_Bits: 8
-  wallCheckDistance: 1
+  wallCheckDistance: 3
+  cooldownJitter: 1
 --- !u!114 &2195240994673092840
 MonoBehaviour:
   m_ObjectHideFlags: 0

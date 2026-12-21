@@ -27,6 +27,7 @@ public class CreatureAI : MonoBehaviour
     float rangedTimer;
     float meleeTimer;
     float sideTimer;
+    float wallLockTimer;
     int sideSign = 1;
     float currentCurve;
     private bool useRanged;
@@ -64,7 +65,26 @@ public class CreatureAI : MonoBehaviour
     bool IsWallAhead(Vector2 direction)
     {
         RaycastHit2D hit = Physics2D.Raycast(transform.position, direction.normalized, wallCheckDistance, wallMask);
+        Color rayColor = hit.collider != null ? Color.red : Color.green;
+        Debug.DrawRay(transform.position, direction.normalized * wallCheckDistance, rayColor);
         return hit.collider != null;
+    }
+
+    Vector2 AvoidWalls(Vector2 direction)
+    {
+        direction.Normalize();
+
+        if (IsWallAhead(new Vector2(direction.x, 0f)))
+        {
+            direction.x = 0f;
+        }
+
+        if (IsWallAhead(new Vector2(0f, direction.y)))
+        {
+            direction.y = 0f;
+        }
+
+        return direction;
     }
 
     void HandleDied()
@@ -108,6 +128,8 @@ public class CreatureAI : MonoBehaviour
         rangedTimer -= Time.deltaTime;
         meleeTimer -= Time.deltaTime;
 
+        wallLockTimer -= Time.deltaTime;
+
         float distance = Vector2.Distance(transform.position, target.position);
 
         sideTimer -= Time.deltaTime;
@@ -120,7 +142,7 @@ public class CreatureAI : MonoBehaviour
         Vector2 toTarget = target.position - transform.position;
         Vector2 sideways = new Vector2(-toTarget.y, toTarget.x) * sideSign;
 
-        if (Mathf.Abs(toTarget.y) > Mathf.Abs(toTarget.x) && !IsWallAhead(-toTarget))
+        if (wallLockTimer <= 0f && Mathf.Abs(toTarget.y) > Mathf.Abs(toTarget.x) && !IsWallAhead(-toTarget))
         {
             sideSign = (int)(Mathf.Sign(toTarget.x) * Mathf.Sign(toTarget.y));
             sideways = new Vector2(-toTarget.y, toTarget.x) * sideSign;
@@ -130,18 +152,21 @@ public class CreatureAI : MonoBehaviour
         {
             sideSign = -sideSign;
             sideways = -sideways;
+            wallLockTimer = minSideTime;
         }
+
+        Vector2 moveDirection = Vector2.zero;
 
         switch (state)
         {
             case CombatState.Approach:
-                movement.SetDirection(toTarget + sideways * currentCurve);
+                moveDirection = toTarget + sideways * currentCurve;
                 if (distance <= attackRange && meleeTimer <= 0f)
                 {
                     useRanged = false;
                     state = CombatState.Anticipation;
                     stateTimer = anticipationTime;
-                    movement.SetDirection(Vector2.zero);
+                    moveDirection = Vector2.zero;
                     Debug.Log("Creature has entered attack range.");
                 }
                 else if (distance <= rangedRange && rangedTimer <= 0f)
@@ -149,7 +174,7 @@ public class CreatureAI : MonoBehaviour
                     useRanged = true;
                     state = CombatState.Anticipation;
                     stateTimer = anticipationTime;
-                    movement.SetDirection(Vector2.zero);
+                    moveDirection = Vector2.zero;
                     Debug.Log("Creature has entered ranged attack range.");
                 }
                 break;
@@ -198,22 +223,23 @@ public class CreatureAI : MonoBehaviour
 
                 if (distance > desiredDistance)
                 {
-                    movement.SetDirection(target.position - transform.position);
+                    moveDirection = target.position - transform.position;
                 }
                 else if (distance < desiredDistance - distanceMargin)
                 {
-                    if (IsWallAhead(-toTarget))
+                    if (wallLockTimer > 0f || IsWallAhead(-toTarget))
                     {
-                        movement.SetDirection(sideways);
+                        moveDirection = sideways;
+                        wallLockTimer = minSideTime;
                     }
                     else
                     {
-                        movement.SetDirection(-toTarget);
+                        moveDirection = -toTarget;
                     }
                 }
                 else
                 {
-                    movement.SetDirection(sideways);
+                    moveDirection = sideways;
                 }
 
                 if (meleeTimer <= 0f || rangedTimer <= 0f)
@@ -222,5 +248,6 @@ public class CreatureAI : MonoBehaviour
                 }
                 break;
         }
+        movement.SetDirection(AvoidWalls(moveDirection));
     }
 }
