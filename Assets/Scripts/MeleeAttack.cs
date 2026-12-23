@@ -6,12 +6,17 @@ public class MeleeAttack : MonoBehaviour
     [SerializeField] float knockbackForce = 8f;
     [SerializeField] float hitDistance = 1f;
     [SerializeField] float hitRadius = 0.7f;
+    [SerializeField] GameObject hitFlashPrefab;
+    [SerializeField]float flashDuration = 0.15f;
 
     Vector2 aimDirection = Vector2.right;
 
     public void Hit(Health targetHealth)
     {
         Vector2 hitCenter = (Vector2)transform.position + aimDirection * hitDistance;
+
+        GameObject flash = Instantiate(hitFlashPrefab, hitCenter, Quaternion.identity);
+        Destroy(flash, flashDuration);
 
         Collider2D[] colliders = Physics2D.OverlapCircleAll(hitCenter, hitRadius);
 

@@ -213,6 +213,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MeleeAttack
   damage: 10
   knockbackForce: 8
+  hitDistance: 1
+  hitRadius: 0.7
+  hitFlashPrefab: {fileID: 6631117528211358578, guid: 7fc3367d6a5c76d4ba78aaf9fc800415, type: 3}
+  flashDuration: 0.15
 --- !u!114 &704789383497262263
 MonoBehaviour:
   m_ObjectHideFlags: 0
