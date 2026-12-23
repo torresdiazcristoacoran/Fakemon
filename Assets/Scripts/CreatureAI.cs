@@ -108,6 +108,7 @@ public class CreatureAI : MonoBehaviour
         if (distance <= attackRange && meleeTimer <= 0f)
         {
             useRanged = false;
+            meleeAttack.Aim(toTarget);
             EnterState(CombatState.Anticipation, anticipationTime);
             return;
         }
@@ -125,6 +126,7 @@ public class CreatureAI : MonoBehaviour
     void UpdateAnticipation()
     {
         stateTimer -= Time.deltaTime;
+
         if (stateTimer <= 0f)
         {
             EnterState(CombatState.Strike);
