@@ -7,6 +7,7 @@ public class Health : MonoBehaviour
     [SerializeField] float currentHealth;
 
     public event Action OnDied;
+    public bool IsAlive => currentHealth > 0f;
 
     void Awake()
     {
