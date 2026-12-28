@@ -31,9 +31,11 @@ public class CreatureVisuals : MonoBehaviour
     CreatureAI creatureAI;
     Rigidbody2D body;
     CreatureMovement movement;
+    Health health;
 
     ViewSprites currentView;
     float hurtTime;
+    bool isDead;
 
     void Awake()
     {
@@ -41,7 +43,18 @@ public class CreatureVisuals : MonoBehaviour
         creatureAI = GetComponentInParent<CreatureAI>();
         body = GetComponentInParent<Rigidbody2D>();
         movement = GetComponentInParent<CreatureMovement>();
+        health = GetComponentInParent<Health>();
         currentView = side;
+    }
+
+    void OnEnable()
+    {
+        health.OnDied += HandleDied;
+    }
+
+    void OnDisable()
+    {
+        health.OnDied -= HandleDied;
     }
 
     void Update()
@@ -102,6 +115,11 @@ public class CreatureVisuals : MonoBehaviour
 
         hurtTime = 0f;
 
+        if (isDead)
+        {
+            return;
+        }
+
         float currentSpeed = body.linearVelocity.magnitude;
         if (currentSpeed > moveThreshold)
         {
@@ -138,5 +156,11 @@ public class CreatureVisuals : MonoBehaviour
         int frameIndex = Mathf.Min((int)(elapsedTime * fps), sprites.Length - 1);
 
         spriteRenderer.sprite = sprites[frameIndex];
+    }
+
+    void HandleDied()
+    {
+        isDead = true;
+        spriteRenderer.color = Color.gray;
     }
 }

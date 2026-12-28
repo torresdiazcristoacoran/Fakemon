@@ -279,11 +279,6 @@ public class CreatureAI : MonoBehaviour
     {
         state = CombatState.KO;
         movement.SetDirection(Vector2.zero);
-        SpriteRenderer spriteRenderer = GetComponent<SpriteRenderer>();
-        if (spriteRenderer != null)
-        {
-            spriteRenderer.color = Color.gray;
-        }
     }
 
     void HandleTargetDied()
