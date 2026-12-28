@@ -3,11 +3,24 @@ using UnityEngine;
 // Shows the creature on screen. It never decides anything about the fight.
 public class CreatureVisuals : MonoBehaviour
 {
+    // The sprites of one view of the creature.
+    [System.Serializable]
+    class ViewSprites
+    {
+        public Sprite[] idle;
+        public Sprite[] fly;
+    }
+
     [SerializeField] float flipMargin = 0.3f;
 
+    [Header("Views")]
+    [SerializeField] float verticalAngle = 40f;
+    [SerializeField] float angleMargin = 5f;
+    [SerializeField] ViewSprites side;
+    [SerializeField] ViewSprites up;
+    [SerializeField] ViewSprites down;
+
     [Header("Animations")]
-    [SerializeField] Sprite[] idleSprites;
-    [SerializeField] Sprite[] flySprites;
     [SerializeField] Sprite[] hurtSprites;
     [SerializeField] float idleFps = 2f;
     [SerializeField] float flyFps = 9f;
@@ -19,6 +32,7 @@ public class CreatureVisuals : MonoBehaviour
     Rigidbody2D body;
     CreatureMovement movement;
 
+    ViewSprites currentView;
     float hurtTime;
 
     void Awake()
@@ -27,6 +41,7 @@ public class CreatureVisuals : MonoBehaviour
         creatureAI = GetComponentInParent<CreatureAI>();
         body = GetComponentInParent<Rigidbody2D>();
         movement = GetComponentInParent<CreatureMovement>();
+        currentView = side;
     }
 
     void Update()
@@ -34,6 +49,7 @@ public class CreatureVisuals : MonoBehaviour
         if (creatureAI.Target != null)
         {
             FaceTarget();
+            UpdateView();
         }
 
         UpdateAnimation();
@@ -53,6 +69,27 @@ public class CreatureVisuals : MonoBehaviour
         }
     }
 
+    // Looks up or down when the target is steep enough, and sideways otherwise.
+    void UpdateView()
+    {
+        Vector2 toTarget = creatureAI.Target.position - creatureAI.transform.position;
+
+        // 0 degrees: the target is at one side. 90 degrees: it is right above or below.
+        float angle = Mathf.Atan2(Mathf.Abs(toTarget.y), Mathf.Abs(toTarget.x)) * Mathf.Rad2Deg;
+
+        // The margin makes it harder to leave the current view, so it does not flicker.
+        float limit = currentView == side ? verticalAngle + angleMargin : verticalAngle - angleMargin;
+
+        if (angle < limit)
+        {
+            currentView = side;
+        }
+        else
+        {
+            currentView = toTarget.y > 0f ? up : down;
+        }
+    }
+
     // Being pushed goes first; otherwise it flies while moving and breathes while still.
     void UpdateAnimation()
     {
@@ -68,11 +105,11 @@ public class CreatureVisuals : MonoBehaviour
         float currentSpeed = body.linearVelocity.magnitude;
         if (currentSpeed > moveThreshold)
         {
-            PlayLoop(flySprites, flyFps);
+            PlayLoop(currentView.fly, flyFps);
         }
         else
         {
-            PlayLoop(idleSprites, idleFps);
+            PlayLoop(currentView.idle, idleFps);
         }
     }
 
