@@ -24,6 +24,8 @@ public class CreatureAI : MonoBehaviour
         Approach, Anticipation, Strike, Recovery, Positioning, KO, Idle
     }
 
+    public Transform Target => target;
+
     CombatState state = CombatState.Approach;
 
     CreatureMovement movement;

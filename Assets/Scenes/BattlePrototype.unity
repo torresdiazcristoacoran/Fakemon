@@ -431,6 +431,90 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 1, y: 14}
   m_EdgeRadius: 0
+--- !u!1 &335145715
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 335145716}
+  - component: {fileID: 335145717}
+  m_Layer: 0
+  m_Name: BodyLight
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &335145716
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 335145715}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1245290271}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &335145717
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 335145715}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 073797afb82c5a1438f328866b10b3f0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.RenderPipelines.Universal.2D.Runtime::UnityEngine.Rendering.Universal.Light2D
+  m_ComponentVersion: 3
+  m_LightType: 3
+  m_BlendStyleIndex: 0
+  m_FalloffIntensity: 0.5
+  m_Color: {r: 0.78431374, g: 0.9411765, b: 1, a: 1}
+  m_Intensity: 1.2
+  m_LightVolumeIntensity: 1
+  m_LightVolumeEnabled: 0
+  m_ApplyToSortingLayers: 00000000
+  m_LightCookieSprite: {fileID: 0}
+  m_DeprecatedPointLightCookieSprite: {fileID: 0}
+  m_LightOrder: 0
+  m_AlphaBlendOnOverlap: 0
+  m_OverlapOperation: 0
+  m_NormalMapDistance: 3
+  m_NormalMapQuality: 2
+  m_UseNormalMap: 0
+  m_ShadowsEnabled: 1
+  m_ShadowIntensity: 0.75
+  m_ShadowSoftness: 0.3
+  m_ShadowSoftnessFalloffIntensity: 0.5
+  m_ShadowVolumeIntensityEnabled: 0
+  m_ShadowVolumeIntensity: 0.75
+  m_LocalBounds:
+    m_Center: {x: 0, y: -0.00000011920929, z: 0}
+    m_Extent: {x: 0.9985302, y: 0.99853027, z: 0}
+  m_PointLightInnerAngle: 360
+  m_PointLightOuterAngle: 360
+  m_PointLightInnerRadius: 1
+  m_PointLightOuterRadius: 6
+  m_ShapeLightParametricSides: 5
+  m_ShapeLightParametricAngleOffset: 0
+  m_ShapeLightParametricRadius: 1
+  m_ShapeLightFalloffSize: 0.5
+  m_ShapeLightFalloffOffset: {x: 0, y: 0}
+  m_ShapePath:
+  - {x: -0.5, y: -0.5, z: 0}
+  - {x: 0.5, y: -0.5, z: 0}
+  - {x: 0.5, y: 0.5, z: 0}
+  - {x: -0.5, y: 0.5, z: 0}
 --- !u!1 &519420028
 GameObject:
   m_ObjectHideFlags: 0
@@ -602,7 +686,7 @@ MonoBehaviour:
   m_BlendStyleIndex: 0
   m_FalloffIntensity: 0.5
   m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_Intensity: 1
+  m_Intensity: 0.2
   m_LightVolumeIntensity: 1
   m_LightVolumeEnabled: 0
   m_ApplyToSortingLayers: 00000000
@@ -800,6 +884,18 @@ PrefabInstance:
       propertyPath: target
       value: 
       objectReference: {fileID: 1245290271}
+    - target: {fileID: 5954175915695313376, guid: 554db5166954c9042b0d74f723766be5, type: 3}
+      propertyPath: m_Color.b
+      value: 0.08235295
+      objectReference: {fileID: 0}
+    - target: {fileID: 5954175915695313376, guid: 554db5166954c9042b0d74f723766be5, type: 3}
+      propertyPath: m_Color.g
+      value: 0.09821323
+      objectReference: {fileID: 0}
+    - target: {fileID: 5954175915695313376, guid: 554db5166954c9042b0d74f723766be5, type: 3}
+      propertyPath: m_Color.r
+      value: 0.9254902
+      objectReference: {fileID: 0}
     - target: {fileID: 6832566665289155432, guid: 554db5166954c9042b0d74f723766be5, type: 3}
       propertyPath: m_Color.b
       value: 0.08235295
@@ -910,6 +1006,78 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 3520523717286258213, guid: 554db5166954c9042b0d74f723766be5, type: 3}
+      propertyPath: flySprites.Array.size
+      value: 4
+      objectReference: {fileID: 0}
+    - target: {fileID: 3520523717286258213, guid: 554db5166954c9042b0d74f723766be5, type: 3}
+      propertyPath: hurtSprites.Array.size
+      value: 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 3520523717286258213, guid: 554db5166954c9042b0d74f723766be5, type: 3}
+      propertyPath: idleSprites.Array.size
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 3520523717286258213, guid: 554db5166954c9042b0d74f723766be5, type: 3}
+      propertyPath: 'flySprites.Array.data[0]'
+      value: 
+      objectReference: {fileID: -8938244691574711816, guid: 7100457a96c1aa74c9b61dd47a7d72ff, type: 3}
+    - target: {fileID: 3520523717286258213, guid: 554db5166954c9042b0d74f723766be5, type: 3}
+      propertyPath: 'flySprites.Array.data[1]'
+      value: 
+      objectReference: {fileID: -505952598468527696, guid: 7100457a96c1aa74c9b61dd47a7d72ff, type: 3}
+    - target: {fileID: 3520523717286258213, guid: 554db5166954c9042b0d74f723766be5, type: 3}
+      propertyPath: 'flySprites.Array.data[2]'
+      value: 
+      objectReference: {fileID: 7680843512491974387, guid: 7100457a96c1aa74c9b61dd47a7d72ff, type: 3}
+    - target: {fileID: 3520523717286258213, guid: 554db5166954c9042b0d74f723766be5, type: 3}
+      propertyPath: 'flySprites.Array.data[3]'
+      value: 
+      objectReference: {fileID: -3378537091129515461, guid: 7100457a96c1aa74c9b61dd47a7d72ff, type: 3}
+    - target: {fileID: 3520523717286258213, guid: 554db5166954c9042b0d74f723766be5, type: 3}
+      propertyPath: 'hurtSprites.Array.data[0]'
+      value: 
+      objectReference: {fileID: 7231037581835705896, guid: c55540a4931ff3d479e7fb4ccc02fbfa, type: 3}
+    - target: {fileID: 3520523717286258213, guid: 554db5166954c9042b0d74f723766be5, type: 3}
+      propertyPath: 'hurtSprites.Array.data[1]'
+      value: 
+      objectReference: {fileID: -1238396844474584437, guid: c55540a4931ff3d479e7fb4ccc02fbfa, type: 3}
+    - target: {fileID: 3520523717286258213, guid: 554db5166954c9042b0d74f723766be5, type: 3}
+      propertyPath: 'hurtSprites.Array.data[2]'
+      value: 
+      objectReference: {fileID: -8261505970275200620, guid: c55540a4931ff3d479e7fb4ccc02fbfa, type: 3}
+    - target: {fileID: 3520523717286258213, guid: 554db5166954c9042b0d74f723766be5, type: 3}
+      propertyPath: 'idleSprites.Array.data[0]'
+      value: 
+      objectReference: {fileID: 8587086223348587856, guid: 06e5702c685bde647a1271837b8069de, type: 3}
+    - target: {fileID: 3520523717286258213, guid: 554db5166954c9042b0d74f723766be5, type: 3}
+      propertyPath: 'idleSprites.Array.data[1]'
+      value: 
+      objectReference: {fileID: -1126316636963463133, guid: 06e5702c685bde647a1271837b8069de, type: 3}
+    - target: {fileID: 3520523717286258213, guid: 554db5166954c9042b0d74f723766be5, type: 3}
+      propertyPath: 'idleSprites.Array.data[2]'
+      value: 
+      objectReference: {fileID: 7680843512491974387, guid: 7100457a96c1aa74c9b61dd47a7d72ff, type: 3}
+    - target: {fileID: 3520523717286258213, guid: 554db5166954c9042b0d74f723766be5, type: 3}
+      propertyPath: 'idleSprites.Array.data[3]'
+      value: 
+      objectReference: {fileID: -3378537091129515461, guid: 7100457a96c1aa74c9b61dd47a7d72ff, type: 3}
+    - target: {fileID: 3520523717286258213, guid: 554db5166954c9042b0d74f723766be5, type: 3}
+      propertyPath: 'idleSprites.Array.data[4]'
+      value: 
+      objectReference: {fileID: -3378537091129515461, guid: 7100457a96c1aa74c9b61dd47a7d72ff, type: 3}
+    - target: {fileID: 3520523717286258213, guid: 554db5166954c9042b0d74f723766be5, type: 3}
+      propertyPath: 'idleSprites.Array.data[5]'
+      value: 
+      objectReference: {fileID: -3378537091129515461, guid: 7100457a96c1aa74c9b61dd47a7d72ff, type: 3}
+    - target: {fileID: 3520523717286258213, guid: 554db5166954c9042b0d74f723766be5, type: 3}
+      propertyPath: 'idleSprites.Array.data[6]'
+      value: 
+      objectReference: {fileID: -3378537091129515461, guid: 7100457a96c1aa74c9b61dd47a7d72ff, type: 3}
+    - target: {fileID: 3520523717286258213, guid: 554db5166954c9042b0d74f723766be5, type: 3}
+      propertyPath: 'idleSprites.Array.data[7]'
+      value: 
+      objectReference: {fileID: -3378537091129515461, guid: 7100457a96c1aa74c9b61dd47a7d72ff, type: 3}
     - target: {fileID: 4419393420520837472, guid: 554db5166954c9042b0d74f723766be5, type: 3}
       propertyPath: target
       value: 
@@ -922,13 +1090,36 @@ PrefabInstance:
       propertyPath: wallCheckDistance
       value: 3
       objectReference: {fileID: 0}
+    - target: {fileID: 5954175915695313376, guid: 554db5166954c9042b0d74f723766be5, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: 21300000, guid: 6209df0682c337d4da2defbfeb37a840, type: 3}
+    - target: {fileID: 5954175915695313376, guid: 554db5166954c9042b0d74f723766be5, type: 3}
+      propertyPath: m_Color.b
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5954175915695313376, guid: 554db5166954c9042b0d74f723766be5, type: 3}
+      propertyPath: m_Color.g
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5954175915695313376, guid: 554db5166954c9042b0d74f723766be5, type: 3}
+      propertyPath: m_Color.r
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6325367947391691012, guid: 554db5166954c9042b0d74f723766be5, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0.5
+      objectReference: {fileID: 0}
     - target: {fileID: 8510221060054305583, guid: 554db5166954c9042b0d74f723766be5, type: 3}
       propertyPath: m_Name
       value: CreatureA
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
-    m_AddedGameObjects: []
+    m_AddedGameObjects:
+    - targetCorrespondingSourceObject: {fileID: 281232671767199100, guid: 554db5166954c9042b0d74f723766be5, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 335145716}
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 554db5166954c9042b0d74f723766be5, type: 3}
 --- !u!1660057539 &9223372036854775807

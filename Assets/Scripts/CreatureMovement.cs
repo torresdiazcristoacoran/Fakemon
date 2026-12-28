@@ -13,6 +13,9 @@ public class CreatureMovement : MonoBehaviour
     Vector2 moveDirection;
     float pauseTimer;
 
+    // True while a knockback is pushing the creature.
+    public bool IsPaused => pauseTimer > 0f;
+
 
     void Awake()
     {
