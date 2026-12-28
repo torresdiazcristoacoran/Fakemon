@@ -14,11 +14,11 @@ GameObject:
   - component: {fileID: 2699020903648160243}
   - component: {fileID: 1655286812551221391}
   - component: {fileID: 8953115517614110629}
-  - component: {fileID: 8994151174347413162}
   - component: {fileID: 704789383497262263}
   - component: {fileID: 4419393420520837472}
   - component: {fileID: 2195240994673092840}
   - component: {fileID: 3426483788595904255}
+  - component: {fileID: 2660982032453627398}
   m_Layer: 0
   m_Name: Creature
   m_TagString: Untagged
@@ -200,24 +200,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Health
   maxHealth: 100
   currentHealth: 0
---- !u!114 &8994151174347413162
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8510221060054305583}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 35e162c4acb940644b7a8b9036ddf815, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::MeleeAttack
-  damage: 10
-  knockbackForce: 8
-  hitDistance: 1
-  hitRadius: 0.7
-  hitFlashPrefab: {fileID: 6631117528211358578, guid: 7fc3367d6a5c76d4ba78aaf9fc800415, type: 3}
-  flashDuration: 0.15
 --- !u!114 &704789383497262263
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -260,6 +242,8 @@ MonoBehaviour:
     m_Bits: 8
   wallCheckDistance: 3
   cooldownJitter: 1
+  abilities:
+  - {fileID: 11400000, guid: 593c349116e332a4f9087dfda0de52cf, type: 2}
 --- !u!114 &2195240994673092840
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -285,3 +269,16 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a3f9ea58a9a5f144d964819677099277, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Creature
+--- !u!114 &2660982032453627398
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8510221060054305583}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 09f86ce6511a1d2439df5087237fa796, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AbilityRunner
+  flashDuration: 0.15

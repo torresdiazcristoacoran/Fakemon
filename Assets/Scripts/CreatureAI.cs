@@ -17,6 +17,7 @@ public class CreatureAI : MonoBehaviour
     [SerializeField] LayerMask wallMask;
     [SerializeField] float wallCheckDistance = 1f;
     [SerializeField] float cooldownJitter = 1f;
+    [SerializeField] AbilityData[] abilities;
 
     public enum CombatState
     {
@@ -26,7 +27,7 @@ public class CreatureAI : MonoBehaviour
     CombatState state = CombatState.Approach;
 
     CreatureMovement movement;
-    MeleeAttack meleeAttack;
+    AbilityRunner abilityRunner;
     RangedAttack rangedAttack;
     Health health;
     Health targetHealth;
@@ -50,7 +51,7 @@ public class CreatureAI : MonoBehaviour
     {
         movement = GetComponent<CreatureMovement>();
         health = GetComponent<Health>();
-        meleeAttack = GetComponent<MeleeAttack>();
+        abilityRunner = GetComponent<AbilityRunner>();
         rangedAttack = GetComponent<RangedAttack>();
         if (target != null)
         {
@@ -108,7 +109,7 @@ public class CreatureAI : MonoBehaviour
         if (distance <= attackRange && meleeTimer <= 0f)
         {
             useRanged = false;
-            meleeAttack.Aim(toTarget);
+            abilityRunner.Aim(abilities[0], toTarget);
             EnterState(CombatState.Anticipation, anticipationTime);
             return;
         }
@@ -142,7 +143,7 @@ public class CreatureAI : MonoBehaviour
         }
         else
         {
-            meleeAttack.Hit(targetHealth);
+            abilityRunner.Execute();
             meleeTimer = meleeCooldown + Random.Range(0f, cooldownJitter);
         }
         EnterState(CombatState.Recovery, recoveryTime);

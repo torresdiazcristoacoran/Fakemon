@@ -20,3 +20,4 @@ MonoBehaviour:
   <Range>k__BackingField: 1.5
   <AnticipationTime>k__BackingField: 0
   <Cooldown>k__BackingField: 1.5
+  <HitEffectPrefab>k__BackingField: {fileID: 6631117528211358578, guid: 7fc3367d6a5c76d4ba78aaf9fc800415, type: 3}

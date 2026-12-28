@@ -11,4 +11,5 @@ public class AbilityData : ScriptableObject
     [field: SerializeField] public float Range { get; private set; }
     [field: SerializeField] public float AnticipationTime { get; private set; }
     [field: SerializeField] public float Cooldown { get; private set; }
+    [field: SerializeField] public GameObject HitEffectPrefab { get; private set; }
 }
