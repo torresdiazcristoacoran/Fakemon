@@ -14,10 +14,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::AbilityData
   <AbilityName>k__BackingField: Neon Slash
   <Damage>k__BackingField: 10
-  <KnockbackForce>k__BackingField: 8
+  <KnockbackForce>k__BackingField: 4
   <HitDistance>k__BackingField: 1
   <HitRadius>k__BackingField: 0.7
-  <Range>k__BackingField: 1.5
+  <Range>k__BackingField: 4
   <AnticipationTime>k__BackingField: 0
   <Cooldown>k__BackingField: 1.5
+  <DashDistance>k__BackingField: 3
+  <DashDuration>k__BackingField: 0.2
   <HitEffectPrefab>k__BackingField: {fileID: 6631117528211358578, guid: 7fc3367d6a5c76d4ba78aaf9fc800415, type: 3}

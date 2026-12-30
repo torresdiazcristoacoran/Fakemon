@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 
 public class AbilityRunner : MonoBehaviour
@@ -5,13 +6,17 @@ public class AbilityRunner : MonoBehaviour
     [SerializeField] float flashDuration = 0.15f;
 
     Creature owner;
+    CreatureMovement movement;
     AbilityData ability;
     Vector2 aimDirection;
 
     void Awake()
     {
         owner = GetComponent<Creature>();
+        movement = GetComponent<CreatureMovement>();
     }
+
+    public bool IsRunning { get; private set; }
 
     public void Aim(AbilityData ability, Vector2 aimDirection)
     {
@@ -27,12 +32,28 @@ public class AbilityRunner : MonoBehaviour
             return;
         }
 
-        bool hitSuccessful = TryHit();
+        if (!IsRunning)
+        {
+            StartCoroutine(Run());
+        }
+    }
 
-        if (!hitSuccessful)
+    IEnumerator Run()
+    {
+        IsRunning = true;
+
+        if (ability.DashDistance > 0f)
+        {
+            movement.Dash(aimDirection, ability.DashDistance, ability.DashDuration);                        // direction, distance, duration
+            yield return new WaitForSeconds(ability.DashDuration);      // wait until the dash ends
+        }
+
+        if (!TryHit())
         {
             Debug.Log("Missed all targets.");
         }
+
+        IsRunning = false;
     }
 
     bool TryHit()

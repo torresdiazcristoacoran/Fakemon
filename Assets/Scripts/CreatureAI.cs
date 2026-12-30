@@ -125,17 +125,22 @@ public class CreatureAI : MonoBehaviour
 
         if (stateTimer <= 0f)
         {
+            // Start the cooldown of the ability slot with a random jitter to avoid predictable patterns.
+            abilityRunner.Execute();
             EnterState(CombatState.Strike);
         }
     }
 
     void UpdateStrike()
     {
-        abilityRunner.Execute();
-        // Start the cooldown of the ability slot with a random jitter to avoid predictable patterns.
-        currentSlot.StartCooldown(1f, Random.Range(0, cooldownJitter));
+        if (!abilityRunner.IsRunning)
+        {
+            currentSlot.StartCooldown(1f, Random.Range(0, cooldownJitter));
 
-        EnterState(CombatState.Recovery, recoveryTime);
+            EnterState(CombatState.Recovery, recoveryTime);
+        }
+        
+       
     }
 
     void UpdateRecovery()
