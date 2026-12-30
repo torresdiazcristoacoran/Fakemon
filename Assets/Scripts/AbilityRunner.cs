@@ -38,6 +38,12 @@ public class AbilityRunner : MonoBehaviour
         }
     }
 
+    public void Cancel()
+    {
+        StopAllCoroutines();
+        IsRunning = false;
+    }
+
     IEnumerator Run()
     {
         IsRunning = true;

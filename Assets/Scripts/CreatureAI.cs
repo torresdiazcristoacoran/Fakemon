@@ -304,6 +304,7 @@ public class CreatureAI : MonoBehaviour
     void HandleDied()
     {
         state = CombatState.KO;
+        abilityRunner.Cancel();
         movement.SetDirection(Vector2.zero);
     }
 
