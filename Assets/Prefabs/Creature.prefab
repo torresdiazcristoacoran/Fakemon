@@ -105,6 +105,22 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CreatureVisuals
   flipMargin: 0.3
+  verticalAngle: 40
+  angleMargin: 12
+  side:
+    idle: []
+    fly: []
+  up:
+    idle: []
+    fly: []
+  down:
+    idle: []
+    fly: []
+  hurtSprites: []
+  idleFps: 2
+  flyFps: 9
+  hurtFps: 10
+  moveThreshold: 0.1
 --- !u!1 &8510221060054305583
 GameObject:
   m_ObjectHideFlags: 0
@@ -118,7 +134,6 @@ GameObject:
   - component: {fileID: 2699020903648160243}
   - component: {fileID: 1655286812551221391}
   - component: {fileID: 8953115517614110629}
-  - component: {fileID: 704789383497262263}
   - component: {fileID: 4419393420520837472}
   - component: {fileID: 2195240994673092840}
   - component: {fileID: 3426483788595904255}
@@ -246,19 +261,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Health
   maxHealth: 100
   currentHealth: 0
---- !u!114 &704789383497262263
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8510221060054305583}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 7657c585d59373546a328a400c9c9cab, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::RangedAttack
-  projectilePrefab: {fileID: 3944935210284633930, guid: 6c0826dc3188926479feddde788e7e4f, type: 3}
 --- !u!114 &4419393420520837472
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -272,12 +274,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CreatureAI
   target: {fileID: 0}
-  attackRange: 1.5
-  anticipationTime: 0.5
   recoveryTime: 1
-  rangedRange: 5
-  rangedCooldown: 6
-  meleeCooldown: 4
   distanceMargin: 0.5
   minSideTime: 0.8
   maxSideTime: 2
@@ -290,6 +287,7 @@ MonoBehaviour:
   cooldownJitter: 1
   abilities:
   - {fileID: 11400000, guid: 593c349116e332a4f9087dfda0de52cf, type: 2}
+  - {fileID: 11400000, guid: eb8c411b2e4c459badd041bd2694a7b9, type: 2}
 --- !u!114 &2195240994673092840
 MonoBehaviour:
   m_ObjectHideFlags: 0

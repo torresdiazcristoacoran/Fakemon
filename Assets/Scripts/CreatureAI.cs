@@ -3,12 +3,7 @@ using UnityEngine;
 public class CreatureAI : MonoBehaviour
 {
     [SerializeField] Transform target;
-    [SerializeField] float attackRange = 1.5f;
-    [SerializeField] float anticipationTime = 0.5f;
     [SerializeField] float recoveryTime = 1f;
-    [SerializeField] float rangedRange = 5f;
-    [SerializeField] float rangedCooldown = 6f;
-    [SerializeField] float meleeCooldown = 4f;
     [SerializeField] float distanceMargin = 0.5f;
     [SerializeField] float minSideTime = 0.8f;
     [SerializeField] float maxSideTime = 2f;
@@ -30,18 +25,16 @@ public class CreatureAI : MonoBehaviour
 
     CreatureMovement movement;
     AbilityRunner abilityRunner;
-    RangedAttack rangedAttack;
     Health health;
     Health targetHealth;
+    AbilitySlot[] slots;
+    AbilitySlot currentSlot;
 
     float stateTimer;
-    float rangedTimer;
-    float meleeTimer;
     float sideTimer;
     float wallLockTimer;
     int sideSign = 1;
     float currentCurve;
-    bool useRanged;
 
     // Calculated once per frame in Update and read by the state methods.
     float distance;
@@ -54,7 +47,13 @@ public class CreatureAI : MonoBehaviour
         movement = GetComponent<CreatureMovement>();
         health = GetComponent<Health>();
         abilityRunner = GetComponent<AbilityRunner>();
-        rangedAttack = GetComponent<RangedAttack>();
+        slots = new AbilitySlot[abilities.Length];
+        
+        for (int i = 0; i < slots.Length; i++)
+        {
+            slots[i] = new AbilitySlot(abilities[i]);
+        }
+
         if (target != null)
         {
             targetHealth = target.GetComponent<Health>();
@@ -108,18 +107,12 @@ public class CreatureAI : MonoBehaviour
 
     void UpdateApproach()
     {
-        if (distance <= attackRange && meleeTimer <= 0f)
-        {
-            useRanged = false;
-            abilityRunner.Aim(abilities[0], toTarget);
-            EnterState(CombatState.Anticipation, anticipationTime);
-            return;
-        }
+        currentSlot = ChooseSlot();
 
-        if (distance <= rangedRange && rangedTimer <= 0f)
+        if (currentSlot != null)
         {
-            useRanged = true;
-            EnterState(CombatState.Anticipation, anticipationTime);
+            abilityRunner.Aim(currentSlot.Data, target.position - transform.position);
+            EnterState(CombatState.Anticipation, currentSlot.Data.AnticipationTime);
             return;
         }
 
@@ -138,16 +131,10 @@ public class CreatureAI : MonoBehaviour
 
     void UpdateStrike()
     {
-        if (useRanged)
-        {
-            rangedAttack.Fire(target);
-            rangedTimer = rangedCooldown + Random.Range(0f, cooldownJitter);
-        }
-        else
-        {
-            abilityRunner.Execute();
-            meleeTimer = meleeCooldown + Random.Range(0f, cooldownJitter);
-        }
+        abilityRunner.Execute();
+        // Start the cooldown of the ability slot with a random jitter to avoid predictable patterns.
+        currentSlot.StartCooldown(1f, Random.Range(0, cooldownJitter));
+
         EnterState(CombatState.Recovery, recoveryTime);
     }
 
@@ -162,7 +149,7 @@ public class CreatureAI : MonoBehaviour
 
     void UpdatePositioning()
     {
-        float desiredDistance = rangedTimer < meleeTimer ? rangedRange : attackRange;
+        float desiredDistance = NextReadySlot().Data.Range;
 
         if (distance > desiredDistance)
         {
@@ -206,17 +193,57 @@ public class CreatureAI : MonoBehaviour
         return state != CombatState.KO && state != CombatState.Idle && target != null;
     }
 
+    AbilitySlot NextReadySlot()
+    {
+        AbilitySlot best = slots[0];
+
+        foreach (var slot in slots)
+        {
+            if (slot.Remaining < best.Remaining)
+            {
+                best = slot;
+            }   
+        }
+
+        return best;
+    }
+
+
+    AbilitySlot ChooseSlot()
+    {
+        foreach (var slot in slots)
+        {
+            if (slot.IsReady && distance <= slot.Data.Range)
+            {
+                return slot;
+            }
+        }
+        return null;
+    }
+
     bool HasReadyAttack()
     {
-        return meleeTimer <= 0f || rangedTimer <= 0f;
+        foreach (var slot in slots)
+        {
+            if (slot.IsReady)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     void TickCooldowns()
     {
-        rangedTimer -= Time.deltaTime;
-        meleeTimer -= Time.deltaTime;
         wallLockTimer -= Time.deltaTime;
         sideTimer -= Time.deltaTime;
+
+        foreach (var slot in slots)
+        {
+            slot.Tick(Time.deltaTime);
+        }
+
     }
 
     // Picks the side to circle around the target: random every few seconds,
@@ -232,12 +259,6 @@ public class CreatureAI : MonoBehaviour
 
         toTarget = target.position - transform.position;
         sideways = new Vector2(-toTarget.y, toTarget.x) * sideSign;
-
-        if (wallLockTimer <= 0f && Mathf.Abs(toTarget.y) > Mathf.Abs(toTarget.x) && !IsWallAhead(-toTarget))
-        {
-            sideSign = (int)(Mathf.Sign(toTarget.x) * Mathf.Sign(toTarget.y));
-            sideways = new Vector2(-toTarget.y, toTarget.x) * sideSign;
-        }
 
         if (IsWallAhead(sideways))
         {
