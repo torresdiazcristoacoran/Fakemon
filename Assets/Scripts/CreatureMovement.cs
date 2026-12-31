@@ -17,6 +17,14 @@ public class CreatureMovement : MonoBehaviour
 
     public bool IsDashing => dashTimer > 0f;
 
+    [SerializeField] int maxDashCharges = 2;
+    [SerializeField] float dashRechargeTime = 2f;     // seconds per charge
+    [SerializeField] float moveDashDistance = 1.5f;
+    [SerializeField] float moveDashDuration = 0.15f;
+
+    int dashCharges;
+    float rechargeTimer;
+
     // True while a knockback is pushing the creature.
     public bool IsPaused => pauseTimer > 0f;
 
@@ -24,10 +32,22 @@ public class CreatureMovement : MonoBehaviour
     void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
+
+        dashCharges = maxDashCharges;
     }
 
     void FixedUpdate()
     {
+        if (dashCharges < maxDashCharges)
+        {
+            rechargeTimer += Time.fixedDeltaTime;
+            if (rechargeTimer >= dashRechargeTime)
+            {
+                dashCharges++;
+                rechargeTimer = 0f;
+            }
+        }
+
         if (pauseTimer > 0f)
         {
             pauseTimer -= Time.fixedDeltaTime;
@@ -58,5 +78,17 @@ public class CreatureMovement : MonoBehaviour
     {
         dashTimer = duration;                                  // how long it lasts
         rb.linearVelocity = direction.normalized * (distance/duration);   // speed
+    }
+
+    public bool TryDash(Vector2 direction)
+    {
+        if (dashCharges <= 0 || IsDashing || IsPaused || direction == Vector2.zero)
+        {
+            return false;
+        }
+
+        dashCharges--;
+        Dash(direction , moveDashDistance, moveDashDuration);
+        return true;
     }
 }

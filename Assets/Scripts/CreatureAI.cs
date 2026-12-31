@@ -13,6 +13,7 @@ public class CreatureAI : MonoBehaviour
     [SerializeField] float wallCheckDistance = 1f;
     [SerializeField] float cooldownJitter = 1f;
     [SerializeField] AbilityData[] abilities;
+    [SerializeField] float retreatChance = 0.1f;
 
     public enum CombatState
     {
@@ -100,7 +101,16 @@ public class CreatureAI : MonoBehaviour
             case CombatState.Positioning: UpdatePositioning(); break;
         }
 
-        movement.SetDirection(AvoidWalls(moveDirection));
+        Vector2 safeDirection = AvoidWalls(moveDirection);   // never dash into a wall
+        movement.SetDirection(safeDirection);
+
+        // Automatic dashes only forward or sideways; hopping back is left to chance.
+        bool isMovingAway = Vector2.Angle(safeDirection, toTarget) > 100f;
+
+        if ((state == CombatState.Approach || state == CombatState.Positioning) && !isMovingAway)
+        {
+            movement.TryDash(safeDirection);
+        }
     }
 
     // ---------- States ----------
@@ -146,8 +156,14 @@ public class CreatureAI : MonoBehaviour
     void UpdateRecovery()
     {
         stateTimer -= Time.deltaTime;
+        moveDirection = -toTarget;
         if (stateTimer <= 0f)
         {
+            // Sometimes hop away after attacking.
+            if (Random.value < retreatChance)
+            {
+                movement.TryDash(AvoidWalls(-toTarget));
+            }
             EnterState(HasReadyAttack() ? CombatState.Approach : CombatState.Positioning);
         }
     }
