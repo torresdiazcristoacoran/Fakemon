@@ -288,6 +288,7 @@ MonoBehaviour:
   abilities:
   - {fileID: 11400000, guid: 593c349116e332a4f9087dfda0de52cf, type: 2}
   - {fileID: 11400000, guid: eb8c411b2e4c459badd041bd2694a7b9, type: 2}
+  - {fileID: 11400000, guid: f04935887ca843dc851edd2314429164, type: 2}
 --- !u!114 &2195240994673092840
 MonoBehaviour:
   m_ObjectHideFlags: 0
